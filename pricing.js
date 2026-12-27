@@ -29,11 +29,11 @@ const PRICING_RULES = {
             baseLabel: "Wedding performance — first hour (includes arrival ~30 min prior and any requested song with 2 weeks notice)"
         },
         party: {
-            basePrice: 325,
+            basePrice: 350,
             baseLabel: "Party or corporate event performance — first hour"
         },
         funeral: {
-            basePrice: 325,
+            basePrice: 350,
             baseLabel: "Funeral/memorial performance — standard rate, first hour"
         }
     },
