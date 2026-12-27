@@ -476,7 +476,7 @@
             <!-- Contact Form -->
             <div class="contact-form-wrapper">
                 <h2>Send a Message</h2>
-                <div class="success-message" id="successMessage">
+                <div class="success-message" id="successMessage" role="status" tabindex="-1">
                     Thank you for reaching out! Julia will be in touch within 24 hours.
                 </div>
                 <form id="contactForm" action="https://formspree.io/f/mdaqebkj" method="POST">
@@ -518,6 +518,7 @@
                     </div>
 
                     <button type="submit" class="submit-button">Submit Inquiry</button>
+                    <p id="formError" role="alert" style="display:none; margin-top:1rem; color:#a32020;">Your message could not be sent. Please check your internet connection and try again, or call (706) 247-2919.</p>
                 </form>
             </div>
 
@@ -593,19 +594,40 @@
         }
 
         if (contactForm) {
-            contactForm.addEventListener('submit', function(e) {
+            const formError = document.getElementById('formError');
+            const submitLabel = submitButton.textContent;
+
+            // Send in the background so visitors stay on this site
+            contactForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                formError.style.display = 'none';
                 submitButton.disabled = true;
                 submitButton.textContent = 'Submitting...';
-            });
 
-            // Show success message after form submission
-            window.addEventListener('load', function() {
-                const urlParams = new URLSearchParams(window.location.search);
-                if (urlParams.has('success')) {
+                let response;
+                try {
+                    response = await fetch(contactForm.action, {
+                        method: 'POST',
+                        body: new FormData(contactForm),
+                        headers: { 'Accept': 'application/json' }
+                    });
+                } catch (err) {
+                    formError.style.display = 'block';
+                    submitButton.disabled = false;
+                    submitButton.textContent = submitLabel;
+                    return;
+                }
+
+                if (response.ok) {
+                    contactForm.reset();
+                    contactForm.style.display = 'none';
                     successMessage.classList.add('show');
-                    setTimeout(function() {
-                        successMessage.classList.remove('show');
-                    }, 5000);
+                    successMessage.focus({ preventScroll: true });
+                    successMessage.scrollIntoView({ block: 'center' });
+                } else {
+                    // Formspree refused the background send (e.g. spam check):
+                    // fall back to its own page so the inquiry is not lost
+                    contactForm.submit();
                 }
             });
         }
