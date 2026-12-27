@@ -67,23 +67,16 @@ Same deployment steps as above (new project at script.google.com, paste
 `send-estimate-email.gs`, **Deploy → New deployment → Web app**, Execute
 as **Me**, Who has access **Anyone**), with one difference: this script
 asks for a NEW permission the calendar checker didn't need - **send email
-as you (Gmail)**. It only sends the one email it's told to send (the
-visitor's own estimate) - it can't read your inbox or send anything else.
+as you (Gmail)**. The script writes the email itself from the facts the
+website sends, and refuses anything else, so the public URL can't be used
+to send someone else's message (changed 2026-12-27).
 
 Currently deployed at:
 `https://script.google.com/macros/s/AKfycbxVNEV5sCMatb9cWSjJxEcW10qJgj-GoSjRkktE4R0MGYFOzjT6ErKytzo-AmMmIICS/exec`
 
 ## Quick test before trusting it
 
-This one only accepts POST (not a URL you can just paste into a browser
-tab), since the visitor's email address shouldn't sit in a URL/log. Test
-with a POST request, e.g. from a browser console:
-
-```js
-fetch("https://script.google.com/macros/s/.../exec", {
-  method: "POST",
-  body: JSON.stringify({ to: "jewelsharpist@gmail.com", subject: "Test", body: "Just a test." })
-}).then(r => r.text()).then(console.log)
-```
-
-You should see `{"sent":true}` and a real email arrive.
+Fill in the estimate form on jewelsharpist.com with your own email and
+press the button. The estimate should reach you, and a "New Estimate
+Request" email should reach Julia. The script refuses a plain
+to/subject/body message, on purpose.

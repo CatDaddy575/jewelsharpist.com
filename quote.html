@@ -933,7 +933,7 @@
     <script src="pricing.js?v=20261227"></script>
     <script src="distance.js?v=20260726"></script>
     <script src="availability.js?v=20260726"></script>
-    <script src="email-estimate.js?v=20260726"></script>
+    <script src="email-estimate.js?v=20261227"></script>
     <script>
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const mobileNavMenu = document.getElementById('mobileNavMenu');
@@ -1211,6 +1211,31 @@
 
         const EVENT_TYPE_LABELS = { wedding: 'Wedding', party: 'Party / Corporate Event', funeral: 'Funeral / Memorial' };
 
+        // Facts only - apps-script/send-estimate-email.gs writes the visitor's email from these
+        function buildVisitorEmailDetails(quote, phaseLabels) {
+            const details = {
+                kind: 'visitor',
+                name: getFirstName(),
+                eventType: quote.eventType,
+                date: eventDateInput.value,
+                start: eventStartTimeInput.value,
+                end: eventEndTimeInput.value,
+                phases: phaseLabels,
+                needsCustomQuote: quote.needsCustomQuote
+            };
+            if (!quote.needsCustomQuote) {
+                details.playHours = 1 + quote.additionalPlayTime.hours;
+                details.packagePrice = quote.base.price + quote.additionalPlayTime.price;
+                details.downtimeHours = quote.downtime.applies ? quote.downtime.gapHours : 0;
+                details.downtimeFee = quote.downtime.applies ? quote.downtime.fee : 0;
+                details.travelMiles = quote.travel.billableMiles;
+                details.travelFee = quote.travel.fee;
+                details.freeMiles = quote.travel.freeRadiusMiles;
+                details.total = quote.total;
+            }
+            return details;
+        }
+
         function buildVisitorEmailHtml(quote, phaseLabels) {
             const eventTypeLabel = EVENT_TYPE_LABELS[quote.eventType] || quote.eventType;
             const dateLine = eventDateInput.value + ' &nbsp;&middot;&nbsp; ' + eventStartTimeInput.options[eventStartTimeInput.selectedIndex].text + ' to ' + eventEndTimeInput.options[eventEndTimeInput.selectedIndex].text;
@@ -1425,7 +1450,7 @@
 
                 const emailBody = buildVisitorEmailText(quote, phaseLabels);
                 const emailHtml = buildVisitorEmailHtml(quote, phaseLabels);
-                await sendEstimateEmail(email, 'Your Harp Estimate from Jewels Harpist', emailBody, emailHtml);
+                await sendEstimateEmail(email, 'Your Harp Estimate from Jewels Harpist', emailBody, emailHtml, buildVisitorEmailDetails(quote, phaseLabels));
 
                 renderConfirmation(quote, email);
                 quoteResult.classList.add('show');
@@ -1438,7 +1463,9 @@
                 formSubject.value = subjectLine;
 
                 try {
-                    await sendEstimateEmail('jewelsharpist@gmail.com', subjectLine, summaryText);
+                    await sendEstimateEmail('jewelsharpist@gmail.com', subjectLine, summaryText, undefined, {
+                        kind: 'notice', eventType: quote.eventType, total: quote.total, summary: summaryText
+                    });
                 } catch (notifyErr) {
                     // Non-fatal: the visitor already has their estimate. Don't block their
                     // flow or show a failure modal over an internal notification hiccup.

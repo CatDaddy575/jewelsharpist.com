@@ -17,6 +17,9 @@
  * an existing appointment starts with no cushion required going in, but
  * needs a 2-hour gap after anything that already happened. All-day
  * events block the entire day.
+ *
+ * CHANGED 2026-12-27: no longer returns event titles. This URL is public,
+ * so it must only ever say WHEN Julia is busy, never what she is doing.
  */
 
 function doGet(e) {
@@ -33,7 +36,6 @@ function doGet(e) {
   var events = cal.getEvents(dayStart, dayEnd);
   var busy = events.map(function (ev) {
     return {
-      title: ev.getTitle(),
       start: ev.getStartTime().toISOString(),
       end: ev.getEndTime().toISOString(),
       allDay: ev.isAllDayEvent()
