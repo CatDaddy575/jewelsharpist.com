@@ -1,7 +1,8 @@
 /*
  * Calendar availability checker - calls the Google Apps Script web app
  * deployed under Julia's own Google account (see
- * apps-script/calendar-availability.gs and apps-script/DEPLOY.md).
+ * google-scripts/calendar-availability.gs and google-scripts/DEPLOY.md,
+ * kept outside this public repo).
  *
  * Rule confirmed with the site owner 2026-07-24: ANY event on the
  * calendar blocks time (personal or professional), with a 2-hour buffer

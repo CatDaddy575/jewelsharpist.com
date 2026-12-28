@@ -1,7 +1,8 @@
 /*
  * Sends the visitor's own estimate to their own inbox via a Google Apps
  * Script deployed under Julia's account (see
- * apps-script/send-estimate-email.gs and apps-script/DEPLOY.md).
+ * google-scripts/send-estimate-email.gs and google-scripts/DEPLOY.md,
+ * kept outside this public repo).
  *
  * Added 2026-07-26 at the site owner's request: the estimate total no
  * longer displays on the page - it only ever reaches the visitor via
